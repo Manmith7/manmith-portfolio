@@ -17,8 +17,8 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: 'Festoon',
-    line: 'A live marketplace where people find event vendors, and an AI front desk that answers enquiries for them on WhatsApp.',
-    points: ['Search by date, city and budget', 'Captures leads and books appointments', 'Live for Hyderabad and Bengaluru'],
+    line: 'A live marketplace where people find event vendors, check their dates and enquire on WhatsApp.',
+    points: ['Search by date, city and budget', 'Lead management and Razorpay payments', 'Live for Hyderabad and Bengaluru'],
     stack: 'Next.js, TypeScript, Express, PostgreSQL',
     image: '/work/festoon.jpg', bg: '#b3165b', ink: '#ffffff', live: 'https://thefestoon.com',
   },

@@ -1,6 +1,6 @@
 # Manmith Gopari, portfolio
 
-My freelance portfolio: a hero name that reacts to the pointer, stacked project panels, a playable AI receptionist demo and an email brief builder.
+My portfolio as a software developer: a hero name that reacts to the pointer, stacked project panels, experience and skills, and an interactive model of an event-driven order system.
 
 **Live:** https://manmith-portfolio.vercel.app
 

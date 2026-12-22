@@ -30,33 +30,44 @@ function Name() {
   return <div className="name" ref={box} aria-hidden="true">{[...'MANMITH'].map((l, i) => <span key={i}>{l}</span>)}</div>
 }
 
-const script = {
-  'What does a cleaning cost?': ['A cleaning is ₹1,200 and takes about 40 minutes. Want me to find you a time?', null],
-  'Are you open on Sunday?': ['Yes, 10 am to 2 pm on Sundays. Mornings fill up first.', null],
-  'Book me for tomorrow at 5': ['Done. Tomorrow at 5:00 pm with Dr. Rao. I will remind you two hours before.', '5:00'],
-} as const
-type Q = keyof typeof script
-function Desk() {
-  const [log, setLog] = useState<{ me: boolean; t: string }[]>([{ me: false, t: 'Hi, this is the clinic. How can I help?' }]), [typing, setTyping] = useState(false), [booked, setBooked] = useState(false), [used, setUsed] = useState<Q[]>([])
-  const end = useRef<HTMLDivElement>(null), timer = useRef(0)
-  useEffect(() => { const b = end.current!; b.scrollTo({ top: b.scrollHeight, behavior: calm ? 'auto' : 'smooth' }) }, [log, typing])
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const ask = (q: Q) => { setLog(l => [...l, { me: true, t: q }]); setUsed(u => [...u, q]); setTyping(true); timer.current = window.setTimeout(() => { setTyping(false); setLog(l => [...l, { me: false, t: script[q][0] }]); if (script[q][1]) setBooked(true) }, calm ? 0 : 1100) }
-  const left = (Object.keys(script) as Q[]).filter(q => !used.includes(q))
-  return <section id="desk"><div className="wrap desk"><div><h2>Ask my AI receptionist something</h2><p>I can set this up for a clinic, a salon or an agency. It answers on WhatsApp day and night, and the booking lands in your calendar.</p>
-    <div className="day" aria-label="Tomorrow's calendar"><p>Tomorrow</p>{['3:00', '4:00', '5:00', '6:00'].map(h => { const mine = h === '5:00' && booked, busy = h === '4:00'; return <div key={h}><span>{h} pm</span><b className={mine ? 'mine' : busy ? 'busy' : ''}>{mine ? 'New booking, cleaning' : busy ? 'Taken' : 'Free'}</b></div> })}</div></div>
-    <div className="phone"><p className="who">Clinic front desk<span>Scripted demo</span></p><div className="chat" ref={end} role="log" aria-live="polite">{log.map((m, i) => <p key={i} className={m.me ? 'mine' : ''}>{m.t}</p>)}{typing && <p className="dots" aria-label="Typing"><i /><i /><i /></p>}</div>
-      <div className="asks">{left.map(q => <button key={q} disabled={typing} onClick={() => ask(q)}>{q}</button>)}{!left.length && <button disabled={typing} onClick={() => { setLog(l => l.slice(0, 1)); setUsed([]); setBooked(false) }}>Start again</button>}</div></div></div></section>
+type Flow = { placed: number; paid: number; told: number }
+/** A small model of the order system: each service only reads from its own queue */
+function Orders() {
+  const [f, setF] = useState<Flow>({ placed: 6, paid: 5, told: 4 }), [up, setUp] = useState(true), [seen, setSeen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting)); io.observe(box.current!); return () => io.disconnect() }, [])
+  useEffect(() => {
+    if (!seen) return
+    const t = setInterval(() => setF(({ placed, paid, told }) => ({ placed: placed + (placed - paid < 24 ? 1 : 0), paid: up ? Math.min(placed, paid + 3) : paid, told: Math.min(paid, told + 3) })), 700)
+    return () => clearInterval(t)
+  }, [seen, up])
+  const wait = f.placed - f.paid, mail = f.paid - f.told
+  const queue = (n: number, label: string) => <div className="queue" role="img" aria-label={`${n} waiting for ${label}`}>{Array.from({ length: Math.min(24, n) }, (_, i) => <i key={i} />)}</div>
+  return <section id="systems"><div className="wrap"><div className="sys"><h2>Systems that keep going when a part fails</h2><p>I built an order system where services talk through Kafka. If payments go down, orders still come in and wait their turn. Stop the payment service and watch.</p></div>
+    <div className="flow" ref={box}>
+      <div className="svc"><h3>Orders</h3><b>{f.placed}</b><span>placed</span></div>{queue(wait, 'payment')}
+      <div className={up ? 'svc' : 'svc off'}><h3>Payments</h3><b>{f.paid}</b><span>{up ? 'paid' : 'paid, service stopped'}</span></div>{queue(mail, 'notification')}
+      <div className="svc"><h3>Notifications</h3><b>{f.told}</b><span>sent</span></div></div>
+    <div className="row"><button className="btn dark" onClick={() => setUp(!up)}>{up ? 'Stop payments' : 'Start payments again'}</button><p role="status">{up ? wait > 4 ? 'Payments are back and clearing the queue.' : 'Everything is running.' : 'Payments are down. No order is lost.'}</p></div>
+    <p className="note">A simplified simulation. The real project used Node.js, Kafka, Redis, MongoDB and Docker, with retries and a dead-letter queue.</p></div></section>
 }
 
-const needs = ['a website', 'an AI front desk', 'a web app', 'help with an existing product'], whens = ['this month', 'in one to three months', 'when we find the right plan']
+const skills = [['Languages', 'TypeScript, JavaScript, Java, Python, C++'], ['Frontend', 'React, Next.js, Redux, Zustand, Tailwind CSS, GSAP'], ['Backend', 'Node.js, Express, REST APIs, Kafka, Redis, Socket.io'], ['Databases', 'PostgreSQL, MongoDB'], ['Cloud and tools', 'AWS (S3, EC2, SES), Docker, Git, Linux']]
+function Experience() {
+  return <section id="experience"><div className="wrap"><h2>Experience</h2>
+    <article className="job"><div><h3>Full stack developer</h3><p>Macbease Connections<br />November 2025 to now</p></div><ul><li>Build responsive React and TypeScript components used across the product's key pages.</li><li>Develop Node.js, Express and MongoDB services in a microservices architecture.</li><li>Use Kafka for events between services and Redis caching to speed up busy endpoints.</li><li>Added Google sign-in and media storage on AWS S3.</li></ul></article>
+    <article className="job"><div><h3>B.Tech, Computer Science</h3><p>Lovely Professional University<br />2022 to 2026</p></div><p>CGPA 8.08.</p></article>
+    <h2 className="sk">Skills</h2><dl className="skills">{skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></section>
+}
+
+const needs = ['a full-time role', 'a freelance project', 'a contract role', 'a question'], whens = ['to start right away', 'to start in the next three months', 'with no fixed date']
 function Contact() {
   const [need, setNeed] = useState(needs[0]), [when, setWhen] = useState(whens[0]), [copied, setCopied] = useState('')
   const copy = async () => { try { await navigator.clipboard.writeText(me.email); setCopied('Copied') } catch { setCopied('Select the address above to copy it') } }
-  const body = `Hi Manmith,\n\nI need ${need}, ${when}.\n\nAbout my business:\n`
-  return <section id="contact"><div className="wrap"><h2>Tell me what you need</h2>
-    <p className="brief">I need <label><span className="sr">What you need</span><select id="need" value={need} onChange={e => setNeed(e.target.value)}>{needs.map(n => <option key={n}>{n}</option>)}</select></label> <label><span className="sr">When</span><select id="when" value={when} onChange={e => setWhen(e.target.value)}>{whens.map(n => <option key={n}>{n}</option>)}</select></label></p>
-    <div className="row"><a className="btn" href={`mailto:${me.email}?subject=${encodeURIComponent('I need ' + need)}&body=${encodeURIComponent(body)}`}>Write the email</a><button className="btn line" onClick={copy}>Copy my address</button><span role="status">{copied}</span></div>
+  const body = `Hi Manmith,\n\nI have ${need}, ${when}.\n\nDetails:\n`
+  return <section id="contact"><div className="wrap"><h2>Let's talk</h2>
+    <p className="brief">I have <label><span className="sr">What you have</span><select id="need" value={need} onChange={e => setNeed(e.target.value)}>{needs.map(n => <option key={n}>{n}</option>)}</select></label> <label><span className="sr">When</span><select id="when" value={when} onChange={e => setWhen(e.target.value)}>{whens.map(n => <option key={n}>{n}</option>)}</select></label></p>
+    <div className="row"><a className="btn" href={`mailto:${me.email}?subject=${encodeURIComponent('I have ' + need)}&body=${encodeURIComponent(body)}`}>Write the email</a><button className="btn line" onClick={copy}>Copy my address</button><span role="status">{copied}</span></div>
     <footer><a href={'mailto:' + me.email}>{me.email}</a><a href={me.github}>GitHub</a><a href={me.linkedin}>LinkedIn</a><span>Hyderabad, India</span></footer></div></section>
 }
 
@@ -76,14 +87,15 @@ export default function App() {
   }, { scope: root })
   return <div ref={root}>
     <a className="skip" href="#work">Skip to work</a>
-    <header className="nav"><a href="#top">Manmith Gopari</a><nav aria-label="Main"><a href="#work">Work</a><a href="#offer">Services</a><a href="#contact">Contact</a></nav></header>
+    <header className="nav"><a href="#top">Manmith Gopari</a><nav aria-label="Main"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#offer">Hire me</a><a href="#contact">Contact</a></nav></header>
     <main id="top">
-      <section className="hero"><div className="pitch"><h1><span className="sr">Manmith Gopari. </span>I build websites and AI systems that bring businesses customers</h1><div><p>Full stack developer in Hyderabad. I take a project from the first sketch to the live site, and I stay to keep it running.</p><div className="row"><a className="btn" href="#contact">Start a project</a><a className="btn line" href="#work">See the work</a></div></div></div><Name /></section>
+      <section className="hero"><div className="pitch"><h1><span className="sr">Manmith Gopari. </span>Software developer building web products end to end</h1><div><p>I work across React interfaces, Node.js services and the data behind them. Based in Hyderabad, open to full-time roles and freelance projects.</p><div className="row"><a className="btn" href="#work">See my work</a><a className="btn line" href="#contact">Get in touch</a></div></div></div><Name /></section>
       <section id="work" aria-label="Work">{projects.map(p => <article className="proj" key={p.name} style={{ '--b': p.bg, '--i': p.ink } as CSSProperties}><div className="in"><div className="info"><h2>{p.name}</h2><p className="ln">{p.line}</p><ul>{p.points.map(x => <li key={x}>{x}</li>)}</ul><p className="st">{p.stack}{p.concept && '. Concept project'}</p>{(p.live || p.code) && <div className="row">{p.live && <a className="btn" href={p.live} target="_blank" rel="noreferrer">Visit {p.name}</a>}{p.code && <a className="btn line" href={p.code} target="_blank" rel="noreferrer">See the code</a>}</div>}</div>
         <div className="shots"><img src={p.image} width="1440" height="900" alt={`${p.name} home page`} />{p.second && <img className="second" src={p.second} width="1440" height="900" alt={`Another screen of ${p.name}`} />}</div></div></article>)}</section>
-      <section id="offer"><div className="wrap offer"><h2>What I can do for you</h2><ul>{[['Websites that sell', 'A fast, custom site with 3D, motion and booking built in. Made to be found, and to turn visitors into enquiries.'], ['AI front desks', 'An assistant that answers calls or WhatsApp, takes bookings, and hands the serious leads to you.'], ['Full web apps', 'Dashboards, marketplaces and internal tools, with payments, logins and the backend behind them.']].map(([a, b]) => <li key={a}><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
-      <Desk />
-      <section className="proof"><div className="wrap"><h2>Built to hold up</h2><dl><div><dd>500</dd><dt>orders a second in load tests of an event-driven system, with 95% answered in under 200 ms</dt></div><div><dd>85%</dd><dt>answer accuracy from a document Q&amp;A system, on a 50-question test set</dt></div><div><dd>500+</dd><dt>LeetCode problems solved</dt></div></dl><p>By day I am a full stack developer at Macbease Connections, working with React, Node.js, Kafka, Redis and AWS.</p></div></section>
+      <Experience />
+      <Orders />
+      <section className="proof"><div className="wrap"><h2>Measured results</h2><dl><div><dd>500</dd><dt>orders a second in load tests of an event-driven system, with 95% answered in under 200 ms</dt></div><div><dd>85%</dd><dt>answer accuracy from a document Q&amp;A system, on a 50-question test set</dt></div><div><dd>500+</dd><dt>LeetCode problems solved</dt></div></dl></div></section>
+      <section id="offer"><div className="wrap offer"><h2>Two ways to work with me</h2><ul>{[['Join your team', 'Software developer or full stack roles in Hyderabad, Bengaluru or remote within India. I already build shared services and interfaces with a product team.'], ['Build your project', 'Business websites, web apps, dashboards and APIs. One person from first plan to launch, with clean code you own.']].map(([a, b]) => <li key={a}><h3>{a}</h3><p>{b}</p></li>)}</ul></div></section>
       <Contact />
     </main></div>
 }

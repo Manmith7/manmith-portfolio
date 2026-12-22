@@ -28,7 +28,7 @@ export const projects: Project[] = [
     points: ['24 floors to open, home by home', 'Interactive floor plans and EMI calculator', 'Light changes from morning to night'],
     stack: 'React, TypeScript, Three.js, GSAP',
     image: '/work/skyline.jpg', second: '/work/skyline-floor.jpg', bg: '#f3b795', ink: '#2a1a17', concept: true,
-    // live: 'https://...', code: 'https://github.com/manmith7/skyline-residences',
+    live: 'https://skyline-residences-five.vercel.app', code: 'https://github.com/Manmith7/skyline-residences',
   },
   {
     name: 'Plumline',
@@ -36,7 +36,7 @@ export const projects: Project[] = [
     points: ['Every figure recalculates as you filter', 'Command menu, CSV export and dark theme', 'Charts built from scratch, no chart library'],
     stack: 'React, TypeScript, SVG',
     image: '/work/plumline.jpg', second: '/work/plumline-app.jpg', bg: '#3d0f33', ink: '#ffe9dc', concept: true,
-    // live: 'https://...', code: 'https://github.com/manmith7/saas-dashboard',
+    live: 'https://saas-dashboard-eight-iota.vercel.app', code: 'https://github.com/Manmith7/saas-dashboard',
   },
 ]
 export const me = { email: 'manmithgopari7@gmail.com', github: 'https://github.com/manmith7', linkedin: 'https://www.linkedin.com/in/manmithgopari/' }

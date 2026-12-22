@@ -2,6 +2,8 @@
 
 My freelance portfolio: a hero name that reacts to the pointer, stacked project panels, a playable AI receptionist demo and an email brief builder.
 
+**Live:** https://manmith-portfolio.vercel.app
+
 **Stack:** React, TypeScript, Vite, GSAP, Lenis
 
 ## Add a project
